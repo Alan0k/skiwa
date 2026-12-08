@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SKIWA</title>
+  <title>SKIWA - SMP Kristen Waibakul</title>
   <style>
     * {
       box-sizing: border-box;
@@ -16,7 +16,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #ffffff;
+      background-color: #1e1b4b;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
@@ -30,7 +30,7 @@
       z-index: 998;
     }
 
-    /* Container Bar Tab Utama */
+    /* Container Bar Tab Utama (Tetap 2 Bilah) */
     #tab-bar {
       position: fixed;
       top: 0;
@@ -50,7 +50,6 @@
       transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    /* Class saat tab disembunyikan */
     #tab-bar.hidden {
       transform: translateY(-100%);
     }
@@ -104,13 +103,91 @@
       pointer-events: none;
     }
 
-    /* Tampilkan handle hanya saat tab-bar tersembunyi */
     #tab-bar.hidden + #toggle-handle {
       opacity: 1;
       pointer-events: auto;
     }
 
-    /* Container Iframe */
+    /* ================= HALAMAN 0: LANDING PAGE SLIDER ================= */
+    #landing-page {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 500;
+      background-color: #1e1b4b;
+      display: none;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #landing-page.active {
+      display: block;
+    }
+
+    #slider-track {
+      display: flex;
+      width: 200%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+      cursor: grab;
+    }
+
+    #slider-track:active {
+      cursor: grabbing;
+    }
+
+    .slide {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Full screen memenuhi layar HP */
+      object-position: center;
+      pointer-events: none; /* Mencegah browser menarik file gambar saat swipe */
+    }
+
+    /* Indikator titik slide di bawah (opsional namun membantu navigasi) */
+    .slider-dots {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 510;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 12px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    /* ================= HALAMAN 1 & 2: CONTAINER IFRAME ================= */
     .app-frame {
       position: fixed;
       top: 0;
@@ -119,6 +196,7 @@
       height: 100%;
       border: none;
       display: none;
+      background-color: #ffffff;
     }
 
     .app-frame.active {
@@ -131,9 +209,9 @@
   <!-- Sensor bagian atas untuk memunculkan tab saat kursor menyentuh tepi atas -->
   <div id="top-sensor"></div>
 
-  <!-- Navigasi 2 Tab -->
+  <!-- Navigasi Tetap 2 Tab -->
   <div id="tab-bar">
-    <button class="tab-btn active" onclick="switchTab(1)">SIAKAD</button>
+    <button class="tab-btn" onclick="switchTab(1)">SIAKAD</button>
     <button class="tab-btn" onclick="switchTab(2)">CBT</button>
   </div>
 
@@ -142,15 +220,38 @@
     ▼
   </div>
 
-  <!-- Iframe Aplikasi 1 -->
+  <!-- HALAMAN 0: LANDING PAGE FULL SCREEN SLIDER -->
+  <div id="landing-page" class="active">
+    <div id="slider-track">
+      <!-- Slide 1: Poster SIAKAD (Klik langsung masuk ke Tab 1) -->
+      <div class="slide" data-target="1">
+        <!-- Ganti 'siakad.jpg' sesuai nama file gambar SIAKAD di repo GitHub Anda -->
+        <img src="siakad.jpg" alt="Sistem Informasi Akademik SMP Kristen Waibakul">
+      </div>
+
+      <!-- Slide 2: Poster CBT (Klik langsung masuk ke Tab 2) -->
+      <div class="slide" data-target="2">
+        <!-- Ganti 'cbt.jpg' sesuai nama file gambar CBT di repo GitHub Anda -->
+        <img src="cbt.jpg" alt="Computer Based Test SMP Kristen Waibakul">
+      </div>
+    </div>
+
+    <!-- Indikator posisi slide -->
+    <div class="slider-dots">
+      <div class="dot active" onclick="goToSlide(0)"></div>
+      <div class="dot" onclick="goToSlide(1)"></div>
+    </div>
+  </div>
+
+  <!-- HALAMAN 1: Iframe Aplikasi SIAKAD -->
   <iframe 
     id="frame-1"
-    class="app-frame active"
+    class="app-frame"
     src="https://script.google.com/macros/s/AKfycbyLf_mlOOHFCT7rlhho69_MejGuABtmBoS-cTMrLcuqoYzsHf3AQ9cU6sJQhWD6nFRZ/exec" 
     allow="camera; microphone; geolocation; fullscreen">
   </iframe>
 
-  <!-- Iframe Aplikasi 2 (Ganti URL di bawah ini dengan link GAS kedua Anda) -->
+  <!-- HALAMAN 2: Iframe Aplikasi CBT -->
   <iframe 
     id="frame-2"
     class="app-frame"
@@ -163,20 +264,25 @@
     const topSensor = document.getElementById('top-sensor');
     const buttons = document.querySelectorAll('.tab-btn');
     const frames = document.querySelectorAll('.app-frame');
-    let hideTimeout;
+    const landingPage = document.getElementById('landing-page');
+    const sliderTrack = document.getElementById('slider-track');
+    const dots = document.querySelectorAll('.dot');
 
-    // Fungsi untuk menampilkan tab bar & mengatur timer sembunyi otomatis
+    let hideTimeout;
+    let slideInterval;
+    let currentSlide = 0;
+    const totalSlides = 2;
+
+    // ================== KONTROL TAB BAR ==================
     function showTabBar() {
       tabBar.classList.remove('hidden');
       resetAutoHide();
     }
 
-    // Fungsi untuk menyembunyikan tab bar
     function hideTabBar() {
       tabBar.classList.add('hidden');
     }
 
-    // Reset timer sembunyi otomatis (3.5 detik)
     function resetAutoHide() {
       clearTimeout(hideTimeout);
       hideTimeout = setTimeout(() => {
@@ -184,31 +290,128 @@
       }, 3500);
     }
 
-    // Fungsi berpindah tab
+    // Fungsi berpindah ke aplikasi (Tab 1: SIAKAD, Tab 2: CBT)
     function switchTab(tabIndex) {
+      // Sembunyikan landing page & hentikan timer slider
+      landingPage.classList.remove('active');
+      clearInterval(slideInterval);
+
+      // Tandai tombol tab yang aktif
       buttons.forEach((btn, idx) => {
         btn.classList.toggle('active', idx + 1 === tabIndex);
       });
 
+      // Tampilkan iframe yang sesuai
       frames.forEach((frame, idx) => {
         frame.classList.toggle('active', idx + 1 === tabIndex);
       });
 
-      // Beri jeda 1.5 detik setelah klik tab lalu sembunyikan otomatis
+      // Sembunyikan bilah atas otomatis setelah 1.5 detik
       clearTimeout(hideTimeout);
       hideTimeout = setTimeout(() => {
         hideTabBar();
       }, 1500);
     }
 
-    // Event listener untuk pengguna PC/Laptop (hover di bagian atas)
+    // ================== KONTROL LANDING PAGE SLIDER ==================
+    function updateSliderPosition() {
+      sliderTrack.style.transform = `translateX(-${currentSlide * 50}%)`;
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentSlide);
+      });
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      updateSliderPosition();
+      resetSlideTimer();
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateSliderPosition();
+    }
+
+    function resetSlideTimer() {
+      clearInterval(slideInterval);
+      if (landingPage.classList.contains('active')) {
+        slideInterval = setInterval(nextSlide, 3000); // Transisi otomatis setiap 3 detik
+      }
+    }
+
+    // ================== LOGIKA SWIPE MANUAL & KLIK ==================
+    let startX = 0;
+    let currentTranslate = 0;
+    let isDragging = false;
+    let hasMoved = false;
+
+    function pointerDown(clientX) {
+      startX = clientX;
+      isDragging = true;
+      hasMoved = false;
+      clearInterval(slideInterval);
+      sliderTrack.style.transition = 'none';
+    }
+
+    function pointerMove(clientX) {
+      if (!isDragging) return;
+      const diffX = clientX - startX;
+      if (Math.abs(diffX) > 10) {
+        hasMoved = true;
+      }
+      const basePercent = -currentSlide * 50;
+      const movePercent = (diffX / window.innerWidth) * 50;
+      sliderTrack.style.transform = `translateX(${basePercent + movePercent}%)`;
+    }
+
+    function pointerUp(clientX, targetElement) {
+      if (!isDragging) return;
+      isDragging = false;
+      sliderTrack.style.transition = 'transform 0.55s cubic-bezier(0.25, 1, 0.5, 1)';
+
+      const diffX = clientX - startX;
+
+      if (hasMoved) {
+        // Jika digeser lebih dari 50px, pindah slide
+        if (diffX < -50 && currentSlide < totalSlides - 1) {
+          currentSlide++;
+        } else if (diffX > 50 && currentSlide > 0) {
+          currentSlide--;
+        }
+        updateSliderPosition();
+        resetSlideTimer();
+      } else {
+        // Jika tidak digeser (hanya diklik/tap), buka halaman aplikasinya
+        updateSliderPosition();
+        const clickedSlide = targetElement.closest('.slide');
+        if (clickedSlide) {
+          const targetApp = parseInt(clickedSlide.getAttribute('data-target'), 10);
+          switchTab(targetApp);
+        }
+      }
+    }
+
+    // Event Sentuh (Smartphone / Tablet)
+    sliderTrack.addEventListener('touchstart', (e) => pointerDown(e.touches[0].clientX), { passive: true });
+    sliderTrack.addEventListener('touchmove', (e) => pointerMove(e.touches[0].clientX), { passive: true });
+    sliderTrack.addEventListener('touchend', (e) => pointerUp(e.changedTouches[0].clientX, e.target));
+
+    // Event Mouse (PC / Laptop)
+    sliderTrack.addEventListener('mousedown', (e) => pointerDown(e.clientX));
+    window.addEventListener('mousemove', (e) => pointerMove(e.clientX));
+    window.addEventListener('mouseup', (e) => {
+      if (isDragging) pointerUp(e.clientX, e.target);
+    });
+
+    // Event sensor hover bagian atas
     topSensor.addEventListener('mouseenter', showTabBar);
     tabBar.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
     tabBar.addEventListener('mouseleave', resetAutoHide);
 
-    // Jalankan timer auto-hide saat halaman pertama kali dibuka
+    // Inisialisasi saat aplikasi pertama kali dibuka
     window.addEventListener('load', () => {
       resetAutoHide();
+      resetSlideTimer();
     });
   </script>
 </body>
